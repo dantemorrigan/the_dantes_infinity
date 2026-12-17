@@ -28,6 +28,7 @@ public final class GeoModel {
 		final float x0, y0, z0, x1, y1, z1;
 		/** north, south, east, west, up, down: u0, v0, u1, v1 (0..1), or null if the face is absent. */
 		final float[][] uv = new float[6][];
+		boolean flexibleCape;
 		/** Stable per-cube value 0..1 (dust order and such). */
 		public final float seed;
 		public final float centerY;
@@ -132,6 +133,7 @@ public final class GeoModel {
 					float[] u = vec(face.getAsJsonArray("uv")), size = vec(face.getAsJsonArray("uv_size"));
 					cube.uv[f] = new float[]{u[0] / model.texW, u[1] / model.texH, (u[0] + size[0]) / model.texW, (u[1] + size[1]) / model.texH};
 				}
+				cube.flexibleCape = c.has("flexible_cape") && c.get("flexible_cape").getAsBoolean();
 				bone.cubes.add(cube);
 			}
 		}
@@ -223,10 +225,67 @@ public final class GeoModel {
 		for (Cube c : bone.cubes) {
 			int color = tint == null ? -1 : tint.color(bone, c);
 			if (color == 0) continue;
-			cube(out, last, c, color, light, overlay, clip);
+			if (c.flexibleCape && clip == null && poses != null && bones.containsKey("cape_low")) {
+				cape(pose, out, poses, c, color, light, overlay);
+			} else {
+				cube(out, last, c, color, light, overlay, clip);
+			}
 		}
 		for (Bone child : bone.children) renderBone(pose, out, child, poses, light, overlay, tint, clip);
 		pose.popPose();
+	}
+
+	// One closed, UV-continuous mantle. Each ring is shared by the bands on either side.
+	// The 13 bands and linear weights match blender_scene.py in model units.
+	private void cape(PoseStack stack, VertexConsumer out, Map<String, BonePose> poses,
+			Cube c, int color, int light, int overlay) {
+		Matrix4f top = new Matrix4f(stack.last().pose());
+		stack.pushPose();
+		applyBone(stack, bones.get("cape_mid"), poses.get("cape_mid"));
+		Matrix4f mid = new Matrix4f(stack.last().pose());
+		applyBone(stack, bones.get("cape_low"), poses.get("cape_low"));
+		Matrix4f low = new Matrix4f(stack.last().pose());
+		stack.popPose();
+		Matrix4f upper = top, lower = new Matrix4f();
+		Vector3f pos = new Vector3f(), normal = new Vector3f();
+		for (int row = 0; row <= 13; row++) {
+			float f = row / 13f;
+			float y = c.y1 + (c.y0 - c.y1) * f;
+			float t = Math.clamp((23 - y) / 9f, 0f, 2f);
+			if (t < 1) top.lerp(mid, t, lower);
+			else mid.lerp(low, t - 1, lower);
+			for (int face = 0; face < 6; face++) {
+				float[] uv = c.uv[face];
+				boolean cap = face >= 4;
+				if (uv == null || (cap ? row != (face == 4 ? 0 : 13) : row == 0)) continue;
+				for (int k = 0; k < 4; k++) {
+					boolean bottom = k < 2, right = k == 1 || k == 2;
+					Matrix4f matrix = bottom || cap ? lower : upper;
+					float x = switch (face) {
+						case 0 -> right ? c.x0 : c.x1;
+						case 2 -> c.x1;
+						case 3 -> c.x0;
+						default -> right ? c.x1 : c.x0;
+					};
+					float z = switch (face) {
+						case 0 -> c.z0;
+						case 1 -> c.z1;
+						case 2 -> right ? c.z0 : c.z1;
+						case 3 -> right ? c.z1 : c.z0;
+						default -> bottom == (face == 4) ? c.z1 : c.z0;
+					};
+					float v = cap ? (bottom ? 1 : 0) : (bottom ? f : (row - 1) / 13f);
+					float py = cap ? y : c.y1 + (c.y0 - c.y1) * v;
+					matrix.transformPosition(x/16, py/16, z/16, pos);
+					matrix.transformDirection(face == 2 ? 1 : face == 3 ? -1 : 0,
+							face == 4 ? 1 : face == 5 ? -1 : 0, face == 0 ? -1 : face == 1 ? 1 : 0, normal).normalize();
+					out.addVertex(pos.x, pos.y, pos.z).setColor(color)
+							.setUv(uv[right ? 2 : 0], uv[1] + (uv[3] - uv[1]) * v)
+							.setOverlay(overlay).setLight(light).setNormal(normal.x, normal.y, normal.z);
+				}
+			}
+			upper = new Matrix4f(lower);
+		}
 	}
 
 	private static void cube(VertexConsumer out, PoseStack.Pose pose, Cube c, int color, int light, int overlay, Clip clip) {

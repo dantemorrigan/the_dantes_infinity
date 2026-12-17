@@ -139,10 +139,11 @@ def clips():
     c.k(4.5, body=-5, head=(5, -8, 0), cape=7)
 
     c = Clip("idle_menace", 4.0, True, "idle")
-    c.k(0, body=(2, -5, 0), head=(6, -10, 0), aR=(-52, 0, -8), fR=-96, aL=(4, 0, -9), fL=-14, cape=6)
-    c.k(1.0, fR=-104, aR=(-55, 0, -8))
-    c.k(2.0, body=(0, -7, 0), head=(3, -14, 2), aR=(-52, 0, -8), fR=-94, aL=(2, 0, -11), fL=-18, cape=9)
-    c.k(3.0, fR=-104, aR=(-55, 0, -8))
+    c.k(0, body=(1,-9,0), head=(6,7,0), aR=(-21,0,6), fR=(-64,35,0), aL=(4,0,-9), fL=-14, cape=7)
+    c.k(.86, head=(12,12,-4), aR=(-39,0,2), fR=(-102,27,0), cape=10)
+    c.k(1.63, body=(-3,-13,1), head=(-6,15,0), aR=(-42,0,14), fR=(-110,15,0), cape=(15,0,-4))
+    c.k(2.52, head=(-4,-7,2), aR=(-26,0,33), fR=(-68,5,0), cape=11)
+    c.k(3.27, body=(0,-6,0), head=(2,-4,0), aR=(-10,0,14), fR=-39, cape=5)
 
     c = Clip("idle_survey", 5.0, True, "idle", wind=0.9)
     c.k(0, body=(0, 0, 0), head=(0, 0, 0), aR=(16, 0, -3), fR=(-22, -30, 0), aL=(16, 0, 3), fL=(-22, 30, 0), cape=5)
@@ -240,7 +241,8 @@ def clips():
     # ------------------------------------------------------------------ magic
     c = Clip("gauntlet_bolt", 1.9, group="magic")  # the palm fires at 0.9 s; the Latveria scene relies on it
     c.k(0.35, body=(4, -14, 0), aR=(15, 0, 12), fR=-95, aL=(4, 0, -8), fL=-20, head=(2, 8, 0), cape=3)
-    c.k(0.70, body=(0, -6, 0), aR=(-50, 0, 6), fR=-60)
+    c.k(.60, body=(7,-26,3), aR=(-18,0,35), fR=(-117,24,0), aL=(-24,0,-19), head=(0,22,0), cape=(7,0,5))
+    c.k(.78, body=(2,-12,1), aR=(-46,0,18), fR=-55, cape=12)
     c.k(0.90, body=(-4, 14, 0), aR=(-92, 0, -2), fR=-4, aL=(12, 0, -14), fL=-25, head=(0, -6, 0), cape=(19, 0, -3))
     c.k(1.00, aR=(-99, 0, -2), fR=-14, pos=(0, 0, 0.7))
     c.k(1.25, body=(-3, 12, 0), aR=(-92, 0, -2), fR=-4, pos=(0, 0, 0), cape=(12, 0, 2))
@@ -416,16 +418,22 @@ def clips():
     c.rest(1.6)
 
     c = Clip("taunt", 2.4, group="react")
-    c.k(0.5, body=(-4, -10, 0), head=(-8, 0, 0), aL=(-80, 20, 0), fL=-30, aR=(10, 0, 16), fR=(-70, 40, 0), cape=6)
-    c.k(0.9, aL=(-84, 35, 0), fL=-12, head=(-10, -6, 0))
-    c.k(1.3, body=(2, -6, 0), head=(4, 0, 0), aL=(-45, 0, -5), fL=-4, cape=(10, 0, 3))
-    c.k(1.9, body=(2, -6, 0), head=(4, 0, 0), aL=(-45, 0, -5), fL=-4, aR=(10, 0, 16), fR=(-70, 40, 0))
+    # Beckon twice, then dismiss the opponent with a sweep.
+    c.k(.32, body=(-4,-18,2), head=(-6,13,-4), aL=(-54,8,-22), fL=(-53,-16,0), aR=(8,0,12), fR=-28, cape=9)
+    for t in (.56, .98):
+        c.k(t, aL=(-66,12,-14), fL=(-22,-8,0), head=(-3,14,0))
+        c.k(t+.19, aL=(-48,6,-9), fL=(-96,-28,4), head=(4,9,-4))
+    c.k(1.52, body=(0,14,-3), aL=(-36,0,-58), fL=-18, cape=(21,0,8))
+    c.k(1.93, body=(0,6,0), head=(-7,-6,0), aL=(4,0,-18), cape=8)
     c.rest(2.4)
 
     c = Clip("intro", 5.0, group="react", wind=1.4)  # the Latveria scene plays it forward to arrive, backward to leave
     c.k(0, pos=(0, -6, 0), head=(20, 12, 0), cape=32, aR=(4, 0, 12), aL=(4, 0, -12), fR=-20, fL=-20)
     c.k(1.3, pos=(0, 2, 0), aR=(0, 0, 18), aL=(0, 0, -18))
-    c.k(1.6, cape=42)
+    c.k(1.6, cape=42, body=(-6, -14, 0), aR=(-22,0,47), aL=(-22,0,-47))
+    c.k(2.34, pos=(0,1.4,0), head=(7,14,0), cape=29)
+    c.k(2.68, pos=(0,-.6,0), body=(9,-5,0), head=(17,4,0), cape=11)
+    c.k(2.96, body=(2,0,0), cape=21)
     c.k(2.9, pos=(0, 0, 0), aR=(0, 0, 6), aL=(0, 0, -6), fR=-12, fL=-12)
     c.k(3.0, head=(12, 0, 0))
     c.k(4.1, head=(-8, 0, 0))

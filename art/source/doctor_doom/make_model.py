@@ -6,7 +6,7 @@ Slanted parts live in `bind_*` child bones with a fixed rotation, because GeoMod
 Angles below are right-handed; Bedrock's `bind_rotation` is their negative. Elbows (`forearm_*`), knees (`shin_*`)
 and the cloak's segments (`cape_mid`, `cape_low`, `cape_wing_*`) are extra animated bones.
 
-Every face gets its own texture rectangle at 2 texels per unit, painted from the texel's model-space position so
+Every face gets its own texture rectangle at 4 texels per unit, painted from the texel's model-space position so
 patterns line up across neighbouring boxes.
 
 Run from the repository root: python3 art/source/doctor_doom/make_model.py [preview.png]
@@ -26,8 +26,8 @@ GEO = ROOT + "doctor_doom/doctor_doom.geo.json"
 ANIM = ROOT + "doctor_doom/doctor_doom.animation.json"
 TEXTURE = ROOT + "textures/entity/doctor_doom/doctor_doom.png"
 BBMODEL = "art/doctor_doom/blockbench/doctor_doom.bbmodel"
-D = 2  # texels per model unit
-TEX = 256
+D = 4  # texels per model unit
+TEX = 512
 FACES = ("north", "south", "east", "west", "up", "down")
 
 BONES = {}
@@ -97,6 +97,18 @@ def build():
         fall = s.bone("bind_hood_fall", "head", (-3.85, 31.4, 0), (0, 0, -14))
         s.box(fall, -4.7, -3.1, 28.3, 31.4, -3.9, 3.3, "cloth", east="hood_in", name="hood_fall")
 
+        rim = s.bone("bind_hood_arch", "head", (-2, 36.7, -5), (0, 0, 32))
+        s.box(rim, -4.05, .18, 36.08, 37.42, -5.65, -3.7, "cloth", down="hood_in", name="hood_arch")
+        fold = s.bone("bind_hood_fold", "head", (-3.5, 34, -4), (0, 0, 13))
+        s.box(fold, -4.38, -2.92, 28.6, 36.1, -5.2, -2.8, "cloth", east="hood_in", name="hood_fold")
+        brow = s.bone("bind_brow", "head", (-1.5, 35, -4), (0, 0, -12))
+        s.box(brow, -2.76, -.14, 34.72, 35.38, -4.71, -4.19, "mask", name="brow_facet")
+        cheek = s.bone("bind_cheek", "head", (-1.6, 33.35, -4), (0, 0, 32))
+        s.box(cheek, -2.8, -.62, 32.94, 33.61, -4.52, -4.14, "mask", name="cheek_facet")
+        s.box("head", -2.28, -1.82, 30.5, 32.55, -4.4, -4.16, "steel", name="jaw")
+    box("head", -.22, .22, 32.6, 35.9, -4.84, -4.18, "mask", name="nose_ridge")
+    box("head", -1.22, 1.22, 29.88, 30.63, -4.56, -4.27, "mask", name="chin_plate")
+
     # --- body: quilted tunic, gorget, the cloak's mantle with two clasps and a chain, belt, split skirt.
     box("body", -5, 5, 19.3, 27.8, -2.7, 2.7, "tunic", north="quilt", name="torso")
     box("body", -4, 4, 20, 26.5, -3.2, -2.7, "tunic", north="quilt", name="chest")
@@ -112,16 +124,21 @@ def build():
     box("body", -4.6, 4.6, 14.4, 15.4, -2.5, 2.5, "steel_dark", name="hips")
     box("body", -1.0, 1.0, 8.5, 15.4, -3.35, -2.85, "cloth", north="tab", name="skirt_tab")
     box("body", -4.9, 4.9, 9.9, 15.4, 2.2, 2.9, "skirt", hem=9.9, name="skirt_back")
+    for i in range(5):
+        y = 17.25 + i * 1.48
+        w = 3.25 + .16 * i
+        box("body", -w, w, y, y + 1.39, -3.29, -2.56, "tunic", north="brocade", name="brigandine")
+        box("body", -w, w, y, y + .17, -3.38, -3.26, "steel_dark", name="braid")
     for i in range(7):  # the chain sags between the clasps
         x = -2.4 + i * 0.8
         y = 25.45 - 0.95 * (1 - (x / 2.4) ** 2)
-        box("body", x - 0.4, x + 0.4, y - 0.25, y + 0.25, -3.6, -3.2, "chain", link=i, name="chain")
+        box("body", x - 0.4, x + 0.4, y - 0.25, y + 0.25, -3.85, -3.35, "chain", link=i, name="chain")
     for s in (Side(-1), Side(1)):
         s.box("body", -6.1, -2.6, 26.2, 28.3, -3.7, -1.2, "cloth", name="mantle_front")
         s.box("body", -4.5, -2.7, 26.3, 27.2, -3.75, -3.2, "cloth", name="clasp_strap")
         s.box("body", -4.9, -2.3, 24.9, 26.3, -3.9, -3.2, "gold", north="clasp", name="clasp_wide")
-        s.box("body", -4.4, -2.8, 24.4, 26.8, -3.9, -3.2, "gold", north="clasp", name="clasp_tall")
-        s.box("body", -4.1, -3.1, 25.1, 26.1, -4.2, -3.9, "gold", north="clasp", name="clasp_boss")
+        s.box("body", -4.4, -2.8, 24.4, 26.8, -3.94, -3.2, "gold", north="clasp", name="clasp_tall")
+        s.box("body", -4.55, -2.65, 24.65, 26.55, -4.08, -3.85, "gold", north="clasp", name="clasp_boss")
         s.box("body", -4.9, -1.0, 9.6, 15.4, -3.0, -2.3, "skirt", hem=9.6, name="skirt_front")
         s.box("body", -5.2, -4.5, 10.2, 15.4, -2.6, 2.6, "skirt", hem=10.2, name="skirt_side")
 
@@ -133,6 +150,9 @@ def build():
         s.box(arm, -8.45, -4.75, 21.6, 23.4, -1.9, 1.9, "wrap", name="arm_wrap")
         s.box(arm, -9.3, -5.1, 26.4, 28.9, -2.7, 2.7, "steel", name="pauldron")
         s.box(arm, -8.7, -5.6, 28.9, 29.4, -1.9, 1.9, "steel", name="pauldron_crest")
+        s.box(arm, -8.36, -7.88, 26.48, 28.85, -2.89, -2.63, "steel_dark", name="fluting")
+        for y in (26.9, 27.7, 28.5):
+            s.box(arm, -8.48, -7.77, y, y+.22, -3, -2.85, "mask", name="rivet")
         p2 = s.bone("bind_pauldron_mid", arm, (-7.8, 26.6, 0), (0, 0, -12))
         s.box(p2, -9.7, -6.0, 24.6, 26.6, -2.5, 2.5, "steel", name="pauldron_mid")
         p3 = s.bone("bind_pauldron_low", arm, (-8.0, 24.8, 0), (0, 0, -18))
@@ -151,24 +171,14 @@ def build():
         s.box(arm, -8.0, -5.6, 10.5, 11.5, -1.5, 1.5, "steel_dark", bands=2, name="fingers")
         s.box(arm, -6.3, -5.0, 11.0, 12.6, -2.2, -1.6, "steel_dark", name="thumb")
 
-    # --- the cloak: nine strips in three tiers that step outward and back, plus two slanted panels per side.
+    # One continuous sheet. The boss renderer bends the same UV rectangle at the cape joints.
     bone("cape", "body", (0, 27.45, 2.95))
-    box("cape", -5.9, 5.9, 26.6, 28.2, 2.6, 4.0, "cloth", name="cape_collar")
-    hems = [1.2, 0.4, 0.9, 0.2, 0.6, 0.1, 1.0, 0.3, 1.4]
+    box("cape", -6, 6, 26.6, 28.2, 2.6, 4.0, "cloth", name="cape_collar")
     bone("cape_mid", "cape", (0, 18.5, 4.0))
-    bone("cape_low", "cape_mid", (0, 9.5, 4.6))
-    tiers = [("cape", 18.5, 27.0, 1.3, 3.2), ("cape_mid", 9.5, 18.5, 1.55, 3.7), ("cape_low", None, 9.5, 1.8, 4.3)]
-    for k in range(-4, 5):
-        for tier, y0, y1, w, z in tiers:
-            hem = hems[k + 4]
-            z += 0.35 * (k % 2)
-            box(tier, (k - 0.5) * w, (k + 0.5) * w, hem if y0 is None else y0, y1, z, z + 0.8, "cape",
-                north="cape_in", hem=hem, name="cape_strip")
+    bone("cape_low", "cape_mid", (0, 9.5, 4.0))
+    box("cape", -8, 8, 1, 27, 3.6, 4.4, "cape", north="cape_in", hem=1, mantle=True, name="mantle")
     for s in (Side(-1), Side(1)):
-        side = s.bone("cape_wing", "cape", (-6.2, 26.6, 3.4), (0, 0, -7))
-        s.box(side, -7.2, -5.6, 1.4, 26.6, 2.9, 4.0, "cape", north="cape_in", hem=1.4, name="cape_side")
-        edge = s.bone("bind_cape_edge", "cape", (-7.6, 22.5, 3.2), (0, 0, -11))
-        s.box(edge, -8.6, -7.0, 2.2, 22.5, 2.5, 3.7, "cape", north="cape_in", hem=2.2, name="cape_edge")
+        s.bone("cape_wing", "cape", (-6.2, 26.6, 3.4), (0, 0, -7))
 
     # --- legs: mail thigh with a cuisse, knee cop, banded greave, armored boot.
     for s in (Side(-1), Side(1)):
@@ -228,11 +238,24 @@ def paint(mat, c):
             col = (13, 30, 21)
         col = mul(col, 0.78 + 0.22 * min(1, y / 27))
         if y < p.get("hem", 0) + 0.6: col = mul(col, 0.7)
-        if mat == "cape_in": col = mul(col, 0.5)
+        if p.get("mantle"):
+            # Pixel folds, woven border and a stepped double chevron.
+            u, v = int(ax * 2), int((y-1)*2)
+            col = mul((23, 61, 40), (1, .88, .72, .81, .94, 1.04, 1.1, .95)[u%8])
+            if min(15-u, v) == 1: col = (90, 101, 60)
+            if min(15-u, v) == 0: col = (12, 30, 24)
+            if u < 11 and v-u in (5, 9): col = (39, 83, 55)
+        if mat == "cape_in": col = mul(col, 0.65)
     elif mat == "hood_in":
         col, grain = (9, 16, 12), 0.15
     elif mat == "tunic":
         col = (40, 56, 34)
+    elif mat == "brocade":
+        u = (c["fu"] * 5) % 1
+        v = c["fv"]
+        edge = min(u, 1-u, v, 1-v)
+        col = (11, 26, 23) if edge < .11 else (46, 88, 61) if edge < .24 else (21, 51, 37)
+        if abs(u-.5)+abs(v-.5) < .25: col = (62, 99, 69)
     elif mat == "quilt":
         gx, gy = (ix + 300) % 3, iy % 3
         if gx == 0 or gy == 0: col = (22, 33, 22)
@@ -252,7 +275,7 @@ def paint(mat, c):
             elif iy % k == k - 1: col = mul(col, 1.25)
         col = mul(col, 0.92 + 0.16 * c["fv_inv"])
     elif mat == "mask":
-        col = (104, 110, 115)
+        col = lerp((56, 64, 69), (163, 175, 171), .5+.5*math.cos(3*x + .5*y))
         if face == "north":
             if 32.5 < y < 34.0: col = mul(col, 1.12)
             if y > 35.75: col = mul(col, 0.74)
@@ -265,7 +288,7 @@ def paint(mat, c):
             col = mul(col, 0.8)
     elif mat == "grille":
         edge = c["j"] == 0 or c["j"] == c["h"] - 1 or c["i"] == 0 or c["i"] == c["w"] - 1
-        col = (92, 98, 103) if edge else ((14, 15, 17) if c["i"] % 2 == 1 else (122, 128, 133))
+        col = (92, 98, 103) if edge else ((14, 15, 17) if 31.18 < y < 31.67 else (122, 128, 133))
         grain = 0.02
     elif mat == "eyes":
         col, grain = (7, 8, 9), 0.0
@@ -277,11 +300,14 @@ def paint(mat, c):
         col = GOLD
         if mat == "clasp" and face == "north":
             r = math.hypot(ax - 3.6, y - 25.6)
-            col = GOLD_HI if r < 0.45 else (GOLD_LO if r < 0.95 else GOLD)
+            dx, dy = ax - 3.6, y - 25.6
+            ray = math.cos(8 * math.atan2(dy, dx)) > .35
+            rune = abs(max(abs(dx), abs(dy-.16))-.39) < .14 or abs(dx)<.12 and dy<0
+            col = (199, 191, 155) if r > 1 or (ray if x > 0 else rune) else (76, 79, 69)
         if mat == "buckle" and face == "north" and 0.25 < c["fu"] < 0.75 and 0.25 < c["fv"] < 0.75:
             col = (58, 42, 22)
         if mat == "chain":
-            col = GOLD_HI if p["link"] % 2 == 0 else (124, 96, 44)
+            col = (188, 188, 169) if p["link"] % 2 == 0 else (96, 101, 97)
     elif mat in ("leather", "pouch"):
         col = (58, 40, 27)
         if mat == "pouch" and c["fv"] < 0.4: col = (76, 54, 35)
@@ -368,6 +394,7 @@ def write_geo():
             cubes.append({"origin": [r3(v) for v in c["o"]], "size": [r3(v) for v in c["s"]],
                           "uv": {f: {"uv": [c["uv"][f][0], c["uv"][f][1]], "uv_size": [c["uv"][f][2], c["uv"][f][3]]}
                                  for f in FACES}})
+            if c["p"].get("mantle"): cubes[-1]["flexible_cape"] = True
         if cubes: out["cubes"] = cubes
         bones.append(out)
     geo = {"format_version": "1.12.0", "minecraft:geometry": [{
